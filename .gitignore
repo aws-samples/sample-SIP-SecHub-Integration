@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+.env
+
+# Testing / Coverage
+.pytest_cache/
+htmlcov/
+coverage.xml
+.coverage
+*.cover
+
+# Type checking
+.mypy_cache/
+
+# CDK
+cdk.out/
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SAM
+.aws-sam/
+
+# Logs
+*.log

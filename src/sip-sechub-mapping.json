@@ -1,0 +1,287 @@
+{
+  "IAM-1": [
+    "IAM.4",
+    "IAM.9",
+    "IAM.6",
+    "Config.1",
+    "CloudTrail.1",
+    "GuardDuty.1",
+    "Account.2",
+    "IAM.1",
+    "IAM.5",
+    "EC2.2",
+    "S3.2",
+    "S3.3",
+    "RDS.2"
+  ],
+  "IAM-3": [
+    "IAM.21",
+    "IAM.24",
+    "IAM.25"
+  ],
+  "IAM-15": [
+    "IAM.18"
+  ],
+  "IAM-17": [
+    "CloudTrail.1",
+    "CloudTrail.5",
+    "CloudWatch.4"
+  ],
+  "IAM-18": [
+    "IAM.1",
+    "IAM.21"
+  ],
+  "IAM-19": [
+    "IAM.4"
+  ],
+  "IAM-21": [
+    "IAM.5",
+    "IAM.9",
+    "CloudWatch.3"
+  ],
+  "IAM-22": [
+    "IAM.7",
+    "IAM.10",
+    "IAM.11",
+    "IAM.12",
+    "IAM.13",
+    "IAM.14",
+    "IAM.15",
+    "IAM.16",
+    "IAM.17"
+  ],
+  "IAM-27": [
+    "IAM.1",
+    "IAM.2",
+    "IAM.21"
+  ],
+  "IAM-28": [
+    "Config.1"
+  ],
+  "IAM-29": [
+    "Account.2",
+    "IAM.28"
+  ],
+  "IAM-30": [
+    "IAM.3",
+    "IAM.8",
+    "IAM.22"
+  ],
+  "IAM-31": [
+    "IAM.8",
+    "IAM.22",
+    "IAM.3",
+    "IAM.24",
+    "IAM.25"
+  ],
+  "IAM-32": [
+    "Account.2",
+    "Config.1",
+    "IAM.28"
+  ],
+  "IAM-33": [
+    "IAM.24",
+    "IAM.25"
+  ],
+  "IAM-34": [
+    "Account.2",
+    "IAM.28",
+    "IAM.1",
+    "IAM.2",
+    "IAM.21"
+  ],
+  "IAM-39": [
+    "IAM.3",
+    "IAM.4"
+  ],
+  "IAM-41": [
+    "IAM.3",
+    "IAM.4",
+    "SecretsManager.1",
+    "SecretsManager.2",
+    "SecretsManager.3",
+    "SecretsManager.4",
+    "SecretsManager.5"
+  ],
+  "IAM-52": [
+    "IAM.21"
+  ],
+  "IAM-53": [
+    "IAM.24",
+    "IAM.25"
+  ],
+  "IAM-54": [
+    "IAM.2"
+  ],
+  "IAM-57": [
+    "IAM.28"
+  ],
+  "DET-12": [
+    "APIGateway.1",
+    "APIGateway.9"
+  ],
+  "DET-19": [
+    "S3.9",
+    "CloudTrail.7"
+  ],
+  "DET-22": [
+    "CloudTrail.6"
+  ],
+  "DET-24": [
+    "CloudWatch.3"
+  ],
+  "DET-29": [
+    "CloudWatch.3"
+  ],
+  "DET-30": [
+    "CloudWatch.10",
+    "CloudWatch.11",
+    "CloudWatch.12",
+    "CloudWatch.13",
+    "CloudWatch.14"
+  ],
+  "DET-42": [
+    "ELB.5"
+  ],
+  "DET-43": [
+    "S3.9"
+  ],
+  "IP-30": [
+    "EC2.9",
+    "EC2.15"
+  ],
+  "IP-32": [
+    "EC2.8",
+    "EC2.17",
+    "AutoScaling.3"
+  ],
+  "IP-34": [
+    "CloudFront.7",
+    "CloudFront.8"
+  ],
+  "IP-36": [
+    "CloudFront.1"
+  ],
+  "IP-39": [
+    "CloudFront.8"
+  ],
+  "IP-41": [
+    "CloudFront.17"
+  ],
+  "IP-54": [
+    "EC2.6"
+  ],
+  "IP-61": [
+    "EC2.2"
+  ],
+  "IP-62": [
+    "CloudWatch.10",
+    "EC2.22",
+    "EC2.43",
+    "RDS.31"
+  ],
+  "IP-64": [
+    "EC2.22",
+    "EC2.43",
+    "CloudWatch.10",
+    "CloudWatch.14"
+  ],
+  "IP-67": [
+    "CloudWatch.10",
+    "EC2.22",
+    "EC2.43",
+    "RDS.31"
+  ],
+  "IP-70": [
+    "RDS.24",
+    "RDS.25"
+  ],
+  "IP-71": [
+    "RDS.13"
+  ],
+  "IP-72": [
+    "EC2.22",
+    "EC2.43"
+  ],
+  "IP-81": [
+    "AutoScaling.3",
+    "EC2.8",
+    "EC2.17"
+  ],
+  "IP-99": [
+    "EC2.23"
+  ],
+  "IP-111": [
+    "ELB.16",
+    "APIGateway.4",
+    "WAF.11"
+  ],
+  "DP-57": [
+    "RedshiftServerless.3",
+    "SQS.3",
+    "SNS.4"
+  ],
+  "DP-61": [
+    "CodeBuild.1"
+  ],
+  "DP-62": [
+    "EC2.1",
+    "EC2.182"
+  ],
+  "DP-64": [
+    "EKS.1",
+    "Opensearch.2",
+    "ES.2"
+  ],
+  "DP-65": [
+    "KMS.2",
+    "KMS.1"
+  ],
+  "DP-68": [
+    "ELB.18",
+    "Opensearch.3",
+    "ES.3",
+    "RDS.43",
+    "EFS.1",
+    "RDS.39"
+  ],
+  "DP-70": [
+    "EC2.19",
+    "EC2.18",
+    "Redshift.15"
+  ],
+  "DP-71": [
+    "ELB.2",
+    "ELB.8"
+  ],
+  "DP-73": [
+    "ELB.1"
+  ],
+  "DP-77": [
+    "APIGateway.2"
+  ],
+  "DP-78": [
+    "APIGateway.4"
+  ],
+  "DP-84": [
+    "EC2.28"
+  ],
+  "DP-116": [
+    "EKS.1"
+  ],
+  "DP-117": [
+    "ACM.1",
+    "ACM.3"
+  ],
+  "CDP-1": [
+    "SNS.4",
+    "SQS.3"
+  ],
+  "CDP-3": [
+    "Kinesis.3"
+  ],
+  "CDP-11": [
+    "ES.1",
+    "Opensearch.1"
+  ]
+}

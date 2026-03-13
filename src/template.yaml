@@ -1,0 +1,328 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Secure CloudFormation template for Security Hub Report Generator'
+
+Parameters:
+  UseExistingBuckets:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Set to 'true' to use existing customer-managed buckets
+  
+  S3BucketName:
+    Type: String
+    Description: Name of the S3 bucket to store Security Hub reports
+  
+  S3FolderName:
+    Type: String
+    Description: Name of the folder within the S3 bucket to store reports
+    Default: security-hub-reports
+  
+  CodeS3Bucket:
+    Type: String
+    Description: S3 bucket containing the Lambda function code
+  
+  CodeS3Key:
+    Type: String
+    Description: S3 key (path) to the Lambda function code ZIP file
+    Default: lambda_function.zip
+  
+  MappingBucketName:
+    Type: String
+    Description: Name of the S3 bucket to store SIP-SecurityHub mapping file
+  
+  KMSKeyId:
+    Type: String
+    Default: ''
+    Description: Optional KMS Key ID for S3 encryption (leave empty for AES256)
+
+Conditions:
+  CreateBuckets: !Equals [!Ref UseExistingBuckets, 'false']
+  UseKMSEncryption: !Not [!Equals [!Ref KMSKeyId, '']]
+
+Resources:
+  SecurityHubReportBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateBuckets
+    Properties:
+      BucketName: !Ref S3BucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: !If [UseKMSEncryption, 'aws:kms', 'AES256']
+              KMSMasterKeyID: !If [UseKMSEncryption, !Ref KMSKeyId, !Ref 'AWS::NoValue']
+            BucketKeyEnabled: !If [UseKMSEncryption, true, false]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LoggingConfiguration:
+        DestinationBucketName: !Ref AccessLogsBucket
+        LogFilePrefix: security-hub-reports/
+
+  SecurityHubReportBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateBuckets
+    Properties:
+      Bucket: !Ref SecurityHubReportBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSSLRequestsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: 
+              - !Sub 'arn:aws:s3:::${SecurityHubReportBucket}'
+              - !Sub 'arn:aws:s3:::${SecurityHubReportBucket}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+  SecurityHubSIPMapping:
+    Type: AWS::S3::Bucket
+    Condition: CreateBuckets
+    Properties:
+      BucketName: !Ref MappingBucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: !If [UseKMSEncryption, 'aws:kms', 'AES256']
+              KMSMasterKeyID: !If [UseKMSEncryption, !Ref KMSKeyId, !Ref 'AWS::NoValue']
+            BucketKeyEnabled: !If [UseKMSEncryption, true, false]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LoggingConfiguration:
+        DestinationBucketName: !Ref AccessLogsBucket
+        LogFilePrefix: sip-mapping/
+
+  SecurityHubSIPMappingBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateBuckets
+    Properties:
+      Bucket: !Ref SecurityHubSIPMapping
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSSLRequestsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !Sub 'arn:aws:s3:::${SecurityHubSIPMapping}'
+              - !Sub 'arn:aws:s3:::${SecurityHubSIPMapping}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+  LambdaCodeBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateBuckets
+    Properties:
+      BucketName: !Ref CodeS3Bucket
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: !If [UseKMSEncryption, 'aws:kms', 'AES256']
+              KMSMasterKeyID: !If [UseKMSEncryption, !Ref KMSKeyId, !Ref 'AWS::NoValue']
+            BucketKeyEnabled: !If [UseKMSEncryption, true, false]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LoggingConfiguration:
+        DestinationBucketName: !Ref AccessLogsBucket
+        LogFilePrefix: lambda-code/
+
+  LambdaCodeBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateBuckets
+    Properties:
+      Bucket: !Ref LambdaCodeBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSSLRequestsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !Sub 'arn:aws:s3:::${LambdaCodeBucket}'
+              - !Sub 'arn:aws:s3:::${LambdaCodeBucket}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+  # AccessLogsBucket - Intentionally does not have access logging enabled 
+  # to prevent infinite recursion (access logs of access logs)
+  # checkov:skip=CKV_AWS_18:Access logs bucket should not log to itself
+  AccessLogsBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateBuckets
+    Properties:
+      BucketName: !Sub '${S3BucketName}-access-logs'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldLogs
+            Status: Enabled
+            ExpirationInDays: 90
+
+  AccessLogsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateBuckets
+    Properties:
+      Bucket: !Ref AccessLogsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowSSLRequestsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !Sub 'arn:aws:s3:::${AccessLogsBucket}'
+              - !Sub 'arn:aws:s3:::${AccessLogsBucket}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+  SecurityHubReportLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: LambdaBasicExecution
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/security-hub-report-generator*'
+        - PolicyName: SecurityHubAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - securityhub:GetFindings
+                Resource: !Sub 'arn:aws:securityhub:${AWS::Region}:${AWS::AccountId}:hub/default'
+        - PolicyName: S3Access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:PutObjectAcl
+                Resource: 
+                  - !Sub 'arn:aws:s3:::${S3BucketName}/*'
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource: 
+                  - !Sub 'arn:aws:s3:::${MappingBucketName}/*'
+                  - !Sub 'arn:aws:s3:::${MappingBucketName}'
+                  - !Sub 'arn:aws:s3:::${CodeS3Bucket}/*'
+                  - !Sub 'arn:aws:s3:::${CodeS3Bucket}'
+        - PolicyName: SQSAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sqs:SendMessage
+                Resource: !GetAtt SecurityHubReportLambdaDLQ.Arn
+              - !If
+                - UseKMSEncryption
+                - Effect: Allow
+                  Action:
+                    - kms:Decrypt
+                    - kms:GenerateDataKey
+                  Resource: !Sub 'arn:aws:kms:${AWS::Region}:${AWS::AccountId}:key/${KMSKeyId}'
+                - !Ref 'AWS::NoValue'
+
+  # Lambda function does not require VPC as it only accesses AWS services (S3, Security Hub)
+  # checkov:skip=CKV_AWS_117:Lambda accesses AWS services only, VPC not required
+  SecurityHubReportLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: security-hub-report-generator
+      Handler: lambda_function.lambda_handler
+      Role: !GetAtt SecurityHubReportLambdaRole.Arn
+      Code:
+        S3Bucket: !Ref CodeS3Bucket
+        S3Key: !Ref CodeS3Key
+      Runtime: python3.12
+      Timeout: 300
+      MemorySize: 512
+      ReservedConcurrencyLimit: 10
+      DeadLetterQueue:
+        TargetArn: !GetAtt SecurityHubReportLambdaDLQ.Arn
+      KmsKeyArn: !If 
+        - UseKMSEncryption
+        - !Sub 'arn:aws:kms:${AWS::Region}:${AWS::AccountId}:key/${KMSKeyId}'
+        - !Ref 'AWS::NoValue'
+      Environment:
+        Variables:
+          S3_BUCKET_NAME: !Ref S3BucketName
+          S3_FOLDER_NAME: !Ref S3FolderName
+          MAPPING_BUCKET: !Ref MappingBucketName
+          MAPPING_FILE: sip-sechub-mapping.json
+
+  SecurityHubReportLambdaDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: security-hub-report-generator-dlq
+      MessageRetentionPeriod: 1209600  # 14 days
+      KmsMasterKeyId: !If 
+        - UseKMSEncryption
+        - !Ref KMSKeyId
+        - alias/aws/sqs
+
+Outputs:
+  LambdaFunctionArn:
+    Description: ARN of the Lambda function
+    Value: !GetAtt SecurityHubReportLambda.Arn
+  S3BucketName:
+    Description: Name of the S3 bucket storing the reports
+    Value: !Ref S3BucketName
+  S3FolderPath:
+    Description: Path to the reports folder in S3
+    Value: !Sub 's3://${S3BucketName}/${S3FolderName}/'
+  MappingBucketName:
+    Description: Name of the S3 bucket storing the SIP-SecurityHub mapping file
+    Value: !Ref MappingBucketName
+  CodeBucketName:
+    Description: Name of the S3 bucket storing the Lambda function code
+    Value: !Ref CodeS3Bucket
