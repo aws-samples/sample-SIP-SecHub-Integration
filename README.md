@@ -221,16 +221,6 @@ All AWS Security Hub S3-related findings have been addressed:
 - [Security Fixes Documentation](S3-SECURITY-FIXES.md)
 - [Source Code Documentation](src/README.md)
 
-## 🆚 CDK vs CloudFormation
-
-| Feature | CDK | CloudFormation |
-|---------|-----|----------------|
-| **Setup Complexity** | ✅ Simple | ❌ Complex |
-| **Bucket Management** | ✅ Automatic | ❌ Manual |
-| **Code Deployment** | ✅ Automatic | ❌ Manual upload |
-| **Security Defaults** | ✅ Built-in | ❌ Manual config |
-| **Rollback** | ✅ Clean | ❌ Partial resources |
-| **Development** | ✅ Type-safe | ❌ YAML/JSON |
 
 **Recommendation**: Use CDK for new deployments. CloudFormation templates are kept for compatibility.
 
